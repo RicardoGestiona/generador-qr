@@ -1,0 +1,18 @@
+# Archivos temporales
+*.png
+*.jpg
+*.jpeg
+*.svg
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Archivos de IDEs
+.vscode/
+.idea/
+*.swp
+
+# Archivos de log
+*.log
+

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Códigos QR</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2rem;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .clear-btn {
+            background: #f44336;
+        }
+
+        .clear-btn:hover {
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.4);
+        }
+
+        .download-btn {
+            background: #4caf50;
+        }
+
+        .download-btn:hover {
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .qr-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        #qrcode {
+            display: flex;
+            justify-content: center;
+        }
+
+        #qrcode canvas, #qrcode img {
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .placeholder {
+            color: #999;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .size-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .size-option {
+            flex: 1;
+            min-width: 80px;
+            padding: 10px;
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .size-option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .size-option.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 Generador de Códigos QR</h1>
+        <p class="subtitle">Crea códigos QR personalizados fácilmente</p>
+
+        <div class="input-group">
+            <label for="qrText">Texto o URL:</label>
+            <textarea id="qrText" placeholder="Ingresa el texto o URL que quieres convertir en QR..."></textarea>
+        </div>
+
+        <div class="input-group">
+            <label>Tamaño:</label>
+            <div class="size-options">
+                <div class="size-option active" data-size="200">Pequeño</div>
+                <div class="size-option" data-size="300">Mediano</div>
+                <div class="size-option" data-size="400">Grande</div>
+                <div class="size-option" data-size="500">Muy Grande</div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button onclick="generarQR()">Generar QR</button>
+            <button class="clear-btn" onclick="limpiar()">Limpiar</button>
+            <button class="download-btn" onclick="descargarQR()">Descargar</button>
+        </div>
+
+        <div class="qr-container">
+            <div id="qrcode"></div>
+            <div class="placeholder" id="placeholder">El código QR aparecerá aquí</div>
+        </div>
+    </div>
+
+    <script>
+        let qrcodeInstance = null;
+        let currentSize = 200;
+
+        // Establecer tamaño por defecto
+        document.querySelectorAll('.size-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.size-option').forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+                currentSize = parseInt(this.dataset.size);
+                if (qrcodeInstance) {
+                    generarQR();
+                }
+            });
+        });
+
+        function generarQR() {
+            const text = document.getElementById('qrText').value;
+            
+            if (!text.trim()) {
+                alert('Por favor, ingresa un texto o URL');
+                return;
+            }
+
+            // Limpiar contenedor
+            document.getElementById('qrcode').innerHTML = '';
+            document.getElementById('placeholder').style.display = 'none';
+
+            // Crear QR
+            qrcodeInstance = new QRCode(document.getElementById('qrcode'), {
+                text: text,
+                width: currentSize,
+                height: currentSize,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function limpiar() {
+            document.getElementById('qrText').value = '';
+            document.getElementById('qrcode').innerHTML = '';
+            document.getElementById('placeholder').style.display = 'block';
+            qrcodeInstance = null;
+        }
+
+        function descargarQR() {
+            if (!qrcodeInstance) {
+                alert('Primero debes generar un código QR');
+                return;
+            }
+
+            const canvas = document.querySelector('#qrcode canvas');
+            if (!canvas) {
+                alert('No se pudo generar la imagen para descargar');
+                return;
+            }
+
+            canvas.toBlob(function(blob) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'codigo-qr.png';
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+        }
+
+        // Generar automáticamente al presionar Enter
+        document.getElementById('qrText').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                generarQR();
+            }
+        });
+    </script>
+</body>
+</html>
